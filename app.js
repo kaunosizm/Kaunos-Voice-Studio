@@ -100,7 +100,7 @@ function pitchCorrectBuffer(input){
  if(!analysis?.pitches?.length)throw new Error("Önce ton analizi yap.");const rate=input.sampleRate,n=input.length,ch=input.numberOfChannels,root=$("keySelect").value,scale=$("scaleSelect").value,allowed=allowedNotes(root,scale),amount=+$("amount").value/100,hard=$("tuneStyle").value==="hard",frame=2048,hop=1024,out=new AudioCtx().createBuffer(ch,n,rate),pitchByPos=analysis.pitches;
  for(let c=0;c<ch;c++){const src=input.getChannelData(c),dst=out.getChannelData(c),weight=new Float32Array(n),sum=new Float32Array(n);
   for(let pos=0;pos+frame<n;pos+=hop){const found=detectPitch(src.subarray(pos,pos+frame),rate);if(!found){for(let i=0;i<frame;i++){const ix=pos+i;if(ix<n){sum[ix]+=src[ix];weight[ix]++}}continue}
-   const midi=69+12*Math.log2(found.hz/440),target=nearestMidi(midi,allowed),diff=(target-midi)*amount,ratio=Math.pow(2,diff/12),shifted=new Float32Array(frame);
+   const midi=69+12*Math.log2(found.hz/440),target=nearestMidi(midi,allowed),diff=(target-midi)*amount*(hard?1:.72),ratio=Math.pow(2,diff/12),shifted=new Float32Array(frame);
    for(let i=0;i<frame;i++){const samplePos=i/ratio;const j=Math.floor(samplePos),f=samplePos-j;shifted[i]=(src[pos+Math.min(frame-1,j)]||0)*(1-f)+(src[pos+Math.min(frame-1,j+1)]||0)*f}
    const ramp=Math.min(256,hop/2);for(let i=0;i<frame;i++){const ix=pos+i;if(ix>=n)break;let w=1;if(i<ramp)w=i/ramp;else if(i>frame-ramp)w=(frame-i)/ramp;sum[ix]+=shifted[i]*w;weight[ix]+=w}
   }
