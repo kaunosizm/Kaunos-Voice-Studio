@@ -1,90 +1,19 @@
 <!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#17191d">
-  <meta name="description" content="Kaunos Voice Studio — mobil vokal kayıt ve düzenleme alanı.">
-  <title>Kaunos Voice Studio</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">K</span><span>KAUNOS <b>VOICE</b><small>RECORDING STUDIO</small></span></a>
-    <span class="status"><i></i> SES CİHAZINDA İŞLENİR</span>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">VOKAL KAYIT ALANI</p>
-      <h1>Kaydını al.<br><span>Sesini düzenle.</span></h1>
-      <p class="sub">Kayıt, perde düzeltme ve vokal efektleri. Ses dosyaların cihazından çıkmaz.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">01 — KAYIT</p><h2>Yeni kayıt</h2></div><span id="micState" class="pill">Mikrofon bekleniyor</span></div>
-      <div class="timer" id="timer">00:00.0</div>
-      <div class="wave"><span class="wave-line"></span><div class="bars" id="bars"></div></div>
-      <div class="meter-labels"><span>GİRİŞ SEVİYESİ</span><span id="levelText">— dB</span></div>
-      <div class="record-controls">
-        <button id="recordBtn" class="record-btn"><span></span><b>Kaydı başlat</b></button>
-        <button id="stopBtn" class="secondary-btn" disabled>Durdur</button>
-      </div>
-      <p class="hint" id="recordHint">Kulaklık kullan ve mikrofona sabit mesafede kal. En iyi sonuç için sessiz ortamda kayıt al.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">02 — KAYIT DOSYASI</p><h2>Dinle ve dışa aktar</h2></div><span id="takeStatus" class="pill muted">Kayıt yok</span></div>
-      <audio id="player" controls preload="metadata"></audio>
-      <div class="action-row">
-        <button id="downloadWavBtn" class="primary-btn" disabled>WAV indir</button>
-        <button id="downloadMp3Btn" class="secondary-btn" disabled>MP3 indir</button>
-        <button id="deleteBtn" class="text-btn" disabled>Sil</button>
-      </div>
-      <p class="hint">WAV: 48 kHz / 16-bit. MP3 dışa aktarma için internet bağlantısı gerekir (kodlayıcı ilk kullanımda yüklenir).</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">03 — VOKAL TEMİZLEME</p><h2>Arka plan sesini azalt</h2></div><span class="pill muted">Cihaz içi DSP</span></div>
-      <p class="sub small">Gürültü profili tahmini, yumuşak noise gate, dip frekans filtresi ve seviye dengeleme uygular.</p>
-      <label class="range-label" for="cleanStrength">Temizlik seviyesi <output id="cleanStrengthOut">Orta</output></label>
-      <input id="cleanStrength" class="range" type="range" min="1" max="3" value="2">
-      <div class="range-ends"><span>Hafif</span><span>Güçlü</span></div>
-      <div class="action-row"><button id="cleanBtn" class="primary-btn" disabled>Vokali temizle</button><button id="originalBtn" class="text-btn" disabled>Orijinale dön</button></div>
-      <div class="action-row"><button id="processedBtn" class="secondary-btn" disabled>İşlenmişe dön</button></div>
-      <p id="cleanStatus" class="hint">Orijinal kayıt korunur; temizleme ayrı bir kopya oluşturur.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">04 — AUTOTUNE</p><h2>Perde düzeltme</h2></div><label class="switch"><input id="tuneEnabled" type="checkbox"><span></span></label></div>
-      <p class="sub small">Tek sesli vokalde temel perde takibi ve seçilen gama nota yaklaştırma.</p>
-      <div class="field-grid">
-        <label>Mod<select id="tuneMode"><option value="auto">Otomatik ton bul</option><option value="manual">Manuel ton</option></select></label>
-        <label>Ton<select id="keySelect"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select></label>
-        <label>Gam<select id="scaleSelect"><option value="major">Majör</option><option value="minor" selected>Minör</option></select></label>
-        <label>Karakter<select id="tuneStyle"><option value="natural">Doğal</option><option value="hard">Hard / Trap</option></select></label>
-      </div>
-      <label class="range-label" for="amount">Düzeltme miktarı <output id="amountOut">75%</output></label>
-      <input id="amount" class="range" type="range" min="0" max="100" value="75">
-      <button id="analyzeBtn" class="primary-btn full" disabled>Ton analizi yap</button>
-      <button id="applyTuneBtn" class="secondary-btn full" disabled>AutoTune uygula</button>
-      <div id="analysisResult" class="analysis-result">Kayıt aldıktan sonra ton analizi yapabilirsin.</div>
-    </section>
-
-    <section class="panel">
-      <div class="section-head"><div><p class="eyebrow">05 — VOKAL EFEKTLERİ</p><h2>Ses karakteri</h2></div><span class="pill muted">Efekt zinciri</span></div>
-      <div class="field-grid">
-        <label>Compressor <output id="compOut">35%</output><input id="compAmount" type="range" min="0" max="100" value="35"></label>
-        <label>Reverb <output id="reverbOut">12%</output><input id="reverbAmount" type="range" min="0" max="100" value="12"></label>
-        <label>Delay <output id="delayOut">0%</output><input id="delayAmount" type="range" min="0" max="100" value="0"></label>
-        <label>Presence / EQ <output id="presenceOut">50%</output><input id="presenceAmount" type="range" min="0" max="100" value="50"></label>
-      </div>
-      <div class="action-row"><button id="effectsBtn" class="primary-btn" disabled>Efektleri uygula</button><button id="dryBtn" class="text-btn" disabled>Kuru vokal</button></div>
-      <p id="effectsStatus" class="hint">Efektler orijinal kayda değil, yeni bir kopyaya uygulanır.</p>
-    </section>
-    <footer><span>KAUNOS VOICE STUDIO</span><span>V2.0</span></footer>
-  </main>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-<script src="app.js"></script>
-</body></html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17191d"><meta name="description" content="Kaunos Voice Studio — çok kanallı vokal kayıt ve müzik stüdyosu."><title>Kaunos Voice Studio</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="studio">
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">K</span><span>KAUNOS <b>VOICE</b><small>MULTITRACK STUDIO</small></span></a><div class="project-title"><span>PROJE</span><input id="projectName" value="Yeni Proje" maxlength="48" aria-label="Proje adı"></div><div class="top-actions"><button id="saveBtn" class="top-btn">Kaydet</button><button id="openBtn" class="top-btn">Aç</button><button id="exportBtn" class="top-btn accent">Mix indir</button><input id="projectFile" type="file" accept=".kvs,.json,application/json" hidden></div></header>
+<main>
+<section class="transport panel"><div class="transport-left"><button id="playBtn" class="transport-btn play">▶</button><button id="stopBtn" class="transport-btn">■</button><button id="recordBtn" class="transport-btn record">●</button><div class="timebox"><strong id="position">00:00.0</strong><small>PLAYHEAD</small></div></div><div class="transport-right"><label class="monitor-toggle"><input id="monitorToggle" type="checkbox"><span></span> GİRİŞİ DİNLE</label><label class="master-control">MASTER <input id="masterVolume" type="range" min="0" max="150" value="85"><b id="masterValue">85%</b></label></div></section>
+<section class="workspace">
+<aside class="sidebar panel"><div class="side-head"><h2>Kanallar</h2><button id="addTrackBtn" class="small-add">+ Kanal</button></div><div class="add-options"><button id="addVocalBtn">＋ Vokal</button><button id="addBeatBtn">＋ Beat</button><button id="importBtn">↑ Ses ekle</button><input id="audioFiles" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" multiple hidden></div><div id="trackList" class="track-list"><div class="empty-tracks">Henüz kanal yok.<br>Beat ekle veya vokal kaydı oluştur.</div></div><div class="sidebar-foot"><span id="trackCount">0 kanal</span><span>48 kHz SESSION</span></div></aside>
+<section class="editor panel"><div class="editor-head"><div><p class="eyebrow">ARRANGEMENT</p><h1>Zaman çizelgesi</h1></div><div class="editor-tools"><button id="zoomOut">−</button><span id="zoomLabel">1×</span><button id="zoomIn">＋</button></div></div>
+<div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler" id="ruler"><div class="ruler-label">TIME</div></div><div id="lanes" class="lanes"><div class="empty-lanes">Ses dosyası eklediğinde kanallar burada görünecek.</div></div><div id="playhead" class="playhead"><i></i></div></div></div>
+<div class="timeline-help">Parçaları sürükleyerek zamanını değiştir. Zaman çizelgesine dokunarak playhead konumunu seç.</div></section>
+</section>
+<section class="bottom-grid">
+<section class="panel inspector"><div class="section-head"><div><p class="eyebrow">CHANNEL STRIP</p><h2 id="selectedTitle">Kanal seçilmedi</h2></div><span id="selectedBadge" class="pill">—</span></div><div id="channelControls" class="channel-empty">Düzenlemek için soldan bir kanal seç.</div></section>
+<section class="panel fx-panel"><div class="section-head"><div><p class="eyebrow">KAUNOS FX RACK</p><h2>Efektler ve hazır ayarlar</h2></div><span class="pill">LIVE FX</span></div><div class="preset-row"><button data-preset="clean">Clean Vocal</button><button data-preset="trap">Trap Vocal</button><button data-preset="dark">Dark Vocal</button><button data-preset="radio">Radio</button></div><div class="fx-grid"><label>High-pass <output id="hpOut">80 Hz</output><input id="fxHp" type="range" min="20" max="220" value="80"></label><label>Presence EQ <output id="eqOut">0 dB</output><input id="fxEq" type="range" min="-12" max="12" value="0"></label><label>Compressor <output id="compOut">25%</output><input id="fxComp" type="range" min="0" max="100" value="25"></label><label>Reverb <output id="revOut">10%</output><input id="fxRev" type="range" min="0" max="100" value="10"></label><label>Delay <output id="delayOut">0%</output><input id="fxDelay" type="range" min="0" max="100" value="0"></label><label>AutoTune <output id="tuneOut">Kapalı</output><input id="fxTune" type="range" min="0" max="100" value="0"></label></div><p class="fx-note">FX ayarları seçili kanala canlı dinleme ve mix sırasında uygulanır. AutoTune kontrolü bu sürümde temel ayar alanıdır; gelişmiş perde düzeltme motoru sonraki geliştirmedir.</p></section>
+</section>
+<section class="panel recording-help"><div><b>Kayıt ipucu</b><p>Bir vokal kanalını seç, playhead'i istediğin yere getir ve kırmızı kayıt düğmesine bas. Beat çalarken mikrofon kaydı seçili kanala yeni bir ses parçası olarak eklenir.</p></div><div class="record-status" id="recordStatus">Hazır — kulaklık önerilir</div></section>
+<footer><span>KAUNOS VOICE STUDIO</span><span>STUDIO ENGINE V3</span><span>Ses dosyaları varsayılan olarak bu cihazda kalır.</span></footer>
+</main></div><script src="app.js"></script></body></html>
