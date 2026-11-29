@@ -1,18 +1,20 @@
 # Kaunos Voice Studio
 
-Mobile-first vocal recording studio prototype.
+A mobile-first, browser-based vocal recording tool.
 
-## Current features
-- Browser microphone recording via MediaRecorder
-- Live input-level visualizer and recording timer
-- Playback of the take
-- WAV export (48 kHz, 16-bit PCM container)
-- AutoTune settings UI (automatic/manual key and scale controls)
+## Features
+- Microphone recording in the browser
+- Live input meter and recording timer
+- Local playback and WAV export
+- Basic vocal cleanup: low-frequency filtering, pause/noise gating and gentle compression
+- Original take is kept when creating a cleaned copy
+- AutoTune controls are currently a UI placeholder; pitch correction is not implemented yet
 
-## Important
-The current version does **not** apply pitch correction yet. The AutoTune panel is a UI placeholder for the next audio-engine milestone. WAV export resamples/encodes the browser recording; exporting at 48 kHz does not restore detail that was not captured by the device.
+## About noise cleanup
+The current cleanup is lightweight browser DSP, not AI source separation. It can reduce low rumble and steady room noise during pauses, and even out vocal level. It cannot reliably remove loud music, other voices, traffic, or noise that overlaps the vocal. For best results, record in a quiet room with headphones and keep the mic a consistent distance away.
+
+## Audio quality
+The WAV export is 48 kHz / 16-bit PCM. Converting to 48 kHz does not recreate detail absent from the phone microphone or source recording. The browser and device determine the actual capture format.
 
 ## Run
-Serve this folder over HTTPS (required for microphone access on most devices), e.g. GitHub Pages. Open the site in a modern mobile browser and grant microphone permission.
-
-All recording and conversion happens locally in the browser. No audio is uploaded to a server.
+Deploy the repository with GitHub Pages and open it over HTTPS. Grant microphone permission when prompted. Audio stays on the device and is not uploaded.
