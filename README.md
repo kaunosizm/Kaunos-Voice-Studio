@@ -1,23 +1,33 @@
-# Kaunos Voice Studio
+# Kaunos Voice Studio — Multitrack V3
 
-Mobil öncelikli, tarayıcı tabanlı vokal kayıt ve düzenleme aracı.
+Tarayıcıda çalışan, mobil öncelikli çok kanallı ses kayıt ve düzenleme stüdyosu.
 
-## Özellikler
-- Tarayıcı üzerinden mikrofon kaydı, canlı seviye göstergesi ve süre sayacı
-- Yerel oynatma, 48 kHz / 16-bit WAV ve 192 kbps MP3 dışa aktarma
-- Gürültü seviyesi tahmini, yumuşak noise gate, high-pass filtre ve compressor ile temel vokal temizliği
-- Otomatik ton tahmini ve manuel ton/gam seçimiyle temel monofonik AutoTune
-- Doğal ve Hard/Trap perde düzeltme karakteri
-- Compressor, presence EQ, reverb ve delay efektleri
-- Orijinal kayıt ile işlenmiş kopya arasında geçiş
-- Kayıt ve efekt işleme cihazda yapılır; ses dosyaları sunucuya yüklenmez
+## Bu sürümde
+- Birden fazla vokal, beat ve enstrüman kanalı oluşturma
+- WAV/MP3 ve tarayıcının desteklediği ses dosyalarını kanallara aktarma
+- Aynı kanala birden fazla ses parçası ekleme
+- Zaman çizelgesinde ses parçalarını sürükleyerek konumlandırma
+- Play, Stop, playhead konumu ve yakınlaştırma
+- Kanal başına Mute, Solo, volume, pan ve kanal adı
+- Beat çalarken seçili vokal kanalına mikrofon kaydı ekleme
+- Kulaklıkla canlı mikrofon monitoring seçeneği
+- Kanal FX ayarları ve Clean Vocal, Trap Vocal, Dark Vocal, Radio presetleri
+- Projeyi IndexedDB üzerinde cihazda saklama ve yeniden açma
+- Stereo WAV mix dışa aktarma
 
-## Sınırlar ve ses kalitesi
-Bu proje profesyonel bir DAW veya AI kaynak ayırma sistemi değildir. Noise gate, sessiz aralıklardaki sabit dip sesi azaltmaya yarar; vokalle aynı anda gelen müzik, trafik veya başka konuşmaları temiz biçimde ayıramaz. Güçlü temizlik sessiz hecelerin kuyruklarını etkileyebilir.
+## Kullanım
+1. Siteyi HTTPS üzerinden aç.
+2. Beat dosyalarını içe aktar veya Beat kanalına ekle.
+3. Vokal kanalı oluştur ve seç.
+4. Kulaklık tak. Gerekirse Girişi Dinle seçeneğini aç.
+5. Playhead konumunu seçip Record düğmesine bas. Kayıt durduğunda yeni klip seçili kanala yerleşir.
+6. Kaydet ile projeyi cihazda sakla; Mix indir ile stereo WAV oluştur.
 
-AutoTune algoritması tek sesli vokal için temel perde takibi ve nota yaklaştırma uygular. Akorlar, yoğun beat, çift vokal ve çok sesli kaynaklarda doğru sonuç garanti edilmez. Hard/Trap modu daha hızlı ve belirgin nota yaklaştırması verir; doğal mod daha yumuşaktır.
-
-WAV dışa aktarma 48 kHz / 16-bit PCM'dir. 48 kHz'e dönüştürme, mikrofonun veya tarayıcının kaydetmediği ayrıntıyı geri getirmez. Gerçek kayıt kalitesi cihaz mikrofonuna, tarayıcıya ve ortama bağlıdır. MP3 kodlayıcı CDN üzerinden yüklenir; MP3 indirmek için internet bağlantısı gerekir.
-
-## Çalıştırma
-GitHub Pages'i `main` dalı ve kök klasör (`/(root)`) ile etkinleştir. Siteyi HTTPS üzerinden aç ve mikrofon izni ver. Güncel Chrome/Android veya Safari/iOS önerilir.
+## Bilinen sınırlamalar
+- Bu, tarayıcı tabanlı bir DAW başlangıç sürümüdür; masaüstü DAW seviyesinde değildir.
+- Canlı monitoring gecikmesi cihaz, tarayıcı ve ses çıkışına bağlıdır. Bluetooth kulaklık gecikmeyi artırabilir; kablolu kulaklık önerilir.
+- Tarayıcı arka plana alındığında veya ekran kilitlendiğinde kayıt/oynatma durabilir.
+- Proje dosyaları varsayılan olarak kullanılan tarayıcının IndexedDB alanında saklanır. Tarayıcı verileri temizlenirse yerel proje verileri de silinebilir.
+- Kayıt codec'i tarayıcı tarafından belirlenir. Mix dışa aktarma 48 kHz stereo WAV üretir.
+- FX ayarları canlı kanal zincirinde ve mix çıktısında kısmen uygulanır. AutoTune kontrolü arayüzde hazırdır ancak bu V3 sürümünde gerçek perde düzeltme motoru henüz bağlı değildir.
+- Kayıt için mikrofon izni gerekir. Ses dosyaları bir sunucuya yüklenmez.
