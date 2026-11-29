@@ -28,8 +28,9 @@ async function autoMix(){if(app.busy||!app.beat||!app.vocal)return;app.busy=true
  const rate=48000,duration=Math.max(app.beat.duration,app.vocal.duration),frames=Math.ceil(duration*rate);
  if(frames>rate*60*12)throw new Error("Bu sürüm en fazla 12 dakikalık dosyaları işleyebilir.");
  const off=new OfflineAudioContext(2,frames,rate);
- const beat=off.createBufferSource();beat.buffer=app.beat;const beatChain=makeChain(off,beat,"beat",profile);const bg=off.createGain();bg.gain.value=beatGain;beatChain.connect(bg);bg.connect(off.destination);beat.start(0);
- const vocal=off.createBufferSource();vocal.buffer=app.vocal;const vocalChain=makeChain(off,vocal,"vocal",profile);const vg=off.createGain();vg.gain.value=vocalGain;vocalChain.connect(vg);vg.connect(off.destination);vocal.start(0);
+ const masterComp=off.createDynamicsCompressor();masterComp.threshold.value=-8;masterComp.knee.value=4;masterComp.ratio.value=4;masterComp.attack.value=.003;masterComp.release.value=.12;masterComp.connect(off.destination);
+ const beat=off.createBufferSource();beat.buffer=app.beat;const beatChain=makeChain(off,beat,"beat",profile);const bg=off.createGain();bg.gain.value=beatGain;beatChain.connect(bg);bg.connect(masterComp);beat.start(0);
+ const vocal=off.createBufferSource();vocal.buffer=app.vocal;const vocalChain=makeChain(off,vocal,"vocal",profile);const vg=off.createGain();vg.gain.value=vocalGain;vocalChain.connect(vg);vg.connect(masterComp);vocal.start(0);
  setStatus("Master bus işleniyor…",62);
  const rendered=await off.startRendering();
  setStatus("Son seviye ve WAV hazırlanıyor…",88);
@@ -37,7 +38,8 @@ async function autoMix(){if(app.busy||!app.beat||!app.vocal)return;app.busy=true
  const target=Math.pow(10,-1/20),norm=peak>target?target/peak:Math.min(1.35,target/Math.max(peak,.00001));
  for(let ch=0;ch<rendered.numberOfChannels;ch++){const d=rendered.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=norm}
  app.rendered=rendered;app.mixBlob=createWav24(rendered);app.mixUrl=URL.createObjectURL(app.mixBlob);
- $("beatLevel").textContent=db(beatStats.rms).toFixed(1)+" dBFS";$("vocalLevel").textContent=db(vocalStats.rms).toFixed(1)+" dBFS";$("peakLevel").textContent="-1.0 dBFS";$("duration").textContent=fmtTime(duration);
+ let finalPeak=0;for(let ch=0;ch<rendered.numberOfChannels;ch++){const d=rendered.getChannelData(ch);for(let i=0;i<d.length;i++)finalPeak=Math.max(finalPeak,Math.abs(d[i]))}
+ $("beatLevel").textContent=db(beatStats.rms).toFixed(1)+" dBFS";$("vocalLevel").textContent=db(vocalStats.rms).toFixed(1)+" dBFS";$("peakLevel").textContent=db(finalPeak).toFixed(1)+" dBFS";$("duration").textContent=fmtTime(duration);
  $("resultPanel").hidden=false;$("previewBtn").disabled=false;$("downloadBtn").disabled=false;setStatus("Mix & master tamamlandı.",100);
  }catch(e){setStatus("İşlem başarısız: "+e.message,0);alert("Mix işlemi tamamlanamadı: "+e.message)}finally{app.busy=false;updateReady()}}
 $("mixBtn").addEventListener("click",autoMix);
